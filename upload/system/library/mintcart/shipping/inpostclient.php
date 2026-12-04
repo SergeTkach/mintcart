@@ -42,12 +42,14 @@ final class InpostClient
             return [];
         }
 
+        // The UK API answers "post_code_not_found" for "SW1A1AA": put the space
+        // back before the last three characters. Other formats stay as typed.
+        $postcode = preg_replace('/^([A-Z]{1,2}\d[A-Z\d]?) ?(\d[A-Z]{2})$/', '$1 $2', $postcode);
+
         $url = $this->baseUrl . '/points?' . http_build_query([
             'relative_post_code' => $postcode,
             'max_distance'       => self::MAX_DISTANCE,
             'per_page'           => self::PER_PAGE,
-            'type'               => 'parcel_locker',
-            'status'             => 'Operating',
         ]);
 
         $headers = ['Accept: application/json'];
@@ -68,7 +70,9 @@ final class InpostClient
         foreach ($response['items'] as $row) {
             $name = trim((string)($row['name'] ?? ''));
 
-            if ($name === '') {
+            // The API returns nothing at all when asked to filter by type or
+            // status next to a postcode, so closed lockers and shops go here.
+            if ($name === '' || ($row['status'] ?? '') !== 'Operating' || !in_array('parcel_locker', (array)($row['type'] ?? []), true)) {
                 continue;
             }
 

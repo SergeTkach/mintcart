@@ -26,5 +26,6 @@ Writing a dozen carrier modules, each with its own API and key, is also not real
 - A carrier extension cannot rely on the plain address fields: it must return `city` and `address_1`.
 - Shipping rules tied to a specific region (geo zones by region) only work at country level in the Mint checkout.
 - The local directory must be loaded once per store; until then the method is not offered.
-- InPost UK searches live by postcode and was written against the documented API only; it needs a check against the
-  real service (and a token where required) before it is relied on.
+- InPost UK searches live by postcode. Checked against the real service (2026-12-04): the search needs no token, but
+  its `status` and `type` filters return nothing next to a postcode, so the lockers are filtered locally. The host
+  did not answer from the development network (it did from a UK address), so the store's server must be checked.
